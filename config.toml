@@ -1,0 +1,96 @@
+# NewsCast 配置。密钥走环境变量，其它都在这里改。
+#   NEWSCAST_LLM_API_KEY   改写播报稿的 LLM key
+
+[llm]
+# OpenAI 兼容的 chat/completions 端点
+base_url = "https://api.deepseek.com/v1"
+model = "deepseek-chat"
+temperature = 0.6
+# 每个频道每次最多改写多少条新闻进一段简报
+items_per_segment = 6
+
+[tts]
+# 远程 ComfyUI 地址（VoxCPM2 节点跑在这台上）
+server = "10.8.0.12:8188"
+# 存放从 ComfyUI「Save (API Format)」导出的 workflow JSON 的目录
+workflow_dir = "workflows"
+# 行与行之间插入的静音秒数，听感更像电台
+gap_seconds = 0.45
+# 合成输出统一规范化到这个采样率/声道，方便拼接
+sample_rate = 24000
+channels = 1
+bitrate = "64k"
+
+# ---- 音色定义。频道里的 voice_en / voice_zh 引用这里的名字 ----
+# workflow 是从你 ComfyUI 导出的 API 格式 JSON（放在 workflow_dir 下）。
+# - VoxCPM2TTS 节点的 workflow：只需 text，直接合成
+# - VoxCPM2Clone / VoxCPM2UltimateClone：需要 reference 参考音频
+#   （ultimate 还要 prompt_text = 参考音频的逐字稿）
+# - VoxCPM2Design：可填 voice_description 描述音色
+
+[tts.voices.anchor_en_a]
+workflow = "tts_api.json"
+
+[tts.voices.anchor_zh_a]
+workflow = "tts_api.json"
+
+[tts.voices.anchor_en_b]
+workflow = "clone_api.json"
+reference = "voices/en_b.wav"
+
+[tts.voices.anchor_zh_b]
+workflow = "clone_api.json"
+reference = "voices/zh_b.wav"
+
+[publish]
+audio_dir = "data/audio"
+manifest_path = "data/channels.json"
+# 音频对外可访问的基地址（通过 ClawTunnel 暴露到公网）
+public_base_url = "http://43.138.173.38/newscast"
+# 每个频道在 manifest 里保留多少段（滚动窗口）
+keep_segments = 30
+# 时区，用于 published 时间戳与标题里的整点
+timezone = "Asia/Shanghai"
+
+[hotlist]
+# 你自建的 DailyHotApi 地址
+base_url = "http://10.8.0.12:6688"
+
+# ---- 频道定义。每个频道一组源 + 中英双主播音色 ----
+
+[[channels]]
+id = "tech"
+name = "科技"
+voice_en = "anchor_en_a"
+voice_zh = "anchor_zh_a"
+sources = [
+    "https://feeds.arstechnica.com/arstechnica/index",
+    "https://www.theverge.com/rss/index.xml",
+]
+
+[[channels]]
+id = "world"
+name = "国际"
+voice_en = "anchor_en_a"
+voice_zh = "anchor_zh_a"
+sources = [
+    "https://feeds.bbci.co.uk/news/world/rss.xml",
+]
+
+[[channels]]
+id = "finance"
+name = "财经"
+voice_en = "anchor_en_a"
+voice_zh = "anchor_zh_a"
+sources = [
+    "https://feeds.bbci.co.uk/news/business/rss.xml",
+]
+
+# 热点频道：走 DailyHotApi，挑偏硬资讯的榜单
+[[channels]]
+id = "hot"
+name = "热点"
+type = "hotlist"
+voice_en = "anchor_en_a"
+voice_zh = "anchor_zh_a"
+boards = ["zhihu", "thepaper", "36kr", "toutiao"]

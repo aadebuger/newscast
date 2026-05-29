@@ -1,0 +1,8 @@
+data/cache/
+data/audio/
+data/state.json
+data/channels.json
+.venv/
+__pycache__/
+voices/*.wav
+out/

@@ -1,0 +1,28 @@
+{
+  "1": {
+    "class_type": "VoxCPM2Loader",
+    "inputs": {
+      "model_id": "openbmb/VoxCPM2",
+      "device": "cuda",
+      "dtype": "bfloat16",
+      "load_denoiser": false
+    }
+  },
+  "2": {
+    "class_type": "VoxCPM2TTS",
+    "inputs": {
+      "model": ["1", 0],
+      "text": "VoxCPM2 brings multilingual TTS to ComfyUI.",
+      "cfg_value": 2.0,
+      "inference_timesteps": 10,
+      "seed": 0
+    }
+  },
+  "3": {
+    "class_type": "SaveAudio",
+    "inputs": {
+      "audio": ["2", 0],
+      "filename_prefix": "voxcpm2_tts"
+    }
+  }
+}

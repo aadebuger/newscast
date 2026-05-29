@@ -1,0 +1,25 @@
+{
+  "1": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "PLACEHOLDER.wav"
+    }
+  },
+  "2": {
+    "class_type": "VoxCPM2Clone",
+    "inputs": {
+      "text": "PLACEHOLDER",
+      "seed": 0,
+      "cfg_value": 2.0,
+      "inference_timesteps": 32,
+      "reference_audio": ["1", 0]
+    }
+  },
+  "3": {
+    "class_type": "SaveAudio",
+    "inputs": {
+      "audio": ["2", 0],
+      "filename_prefix": "voxcpm2_clone"
+    }
+  }
+}
